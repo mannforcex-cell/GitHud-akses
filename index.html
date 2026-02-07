@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GitHub Mobile Manager - ManForceX</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastify-js/1.12.0/toastify.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #238636;
+            --primary-hover: #2ea043;
+            --danger: #da3633;
+            --warning: #bb8009;
+            --text: #ffffff;
+            --card-bg: rgba(22, 27, 34, 0.85);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+        
+        body {
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Video Background */
+        #video-bg {
+            position: fixed;
+            right: 0;
+            bottom: 0;
+            min-width: 100%;
+            min-height: 100%;
+            z-index: -1;
+            object-fit: cover;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(13, 17, 23, 0.9);
+            z-index: -1;
+        }
+        
+        /* Container */
+        .container {
+            max-width: 100%;
+            padding: 15px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+            background: rgba(22, 27, 34, 0.7);
+            border-radius: 15px;
+            margin-top: 10px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .logo img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+        }
+        
+        .header h1 {
+            font-size: 1.8rem;
+            color: var(--text);
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            color: #8b949e;
+            font-size: 0.9rem;
+        }
+        
+        /* Contact Badge */
+        .contact-badge {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            border: 1px solid var(--border);
+            backdrop-filter: blur(5px);
+        }
+        
+        .contact-badge h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .contact-info {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            background: rgba(13, 17, 23, 0.5);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .contact-item:hover {
+            background: rgba(88, 166, 255, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .contact-item i {
+            color: var(--primary);
+            font-size: 1.2rem;
+            width: 25px;
+        }
+        
+        .contact-item a {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+        
+        .contact-item a:hover {
+            color: #58a6ff;
+        }
+        
+        /* Main Navigation */
+        .main-nav {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding: 15px 0;
+            margin-bottom: 20px;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .main-nav::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .nav-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 15px 20px;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        
+        .nav-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .nav-btn:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+        }
+        
+        /* Content Sections */
+        .content-section {
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+        }
+        
+        .card h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #58a6ff;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+        
+        /* Token Section */
+        .token-section {
+            background: linear-gradient(135deg, rgba(35, 134, 54, 0.1), rgba(88, 166, 255, 0.1));
+        }
+        
+        .input-group {
+            margin: 15px 0;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #8b949e;
+            font-size: 0.9rem;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 15px;
+            background: rgba(13, 17, 23, 0.7);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(35, 134, 54, 0.2);
+        }
+        
+        /* Buttons */
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-3px);
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #3d444d;
+            color: white;
+        }
+        
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        /* Profile Card */
+        .profile-card {
+            text-align: center;
+        }
+        
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 3px solid var(--primary);
+            margin-bottom: 20px;
+        }
+        
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .stat {
+            background: rgba(13, 17, 23, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .stat i {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .stat-value {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+        
+        /* Repo Grid */
+        .repo-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        
+        .repo-grid::-webkit-scrollbar {
+            width: 5px;
+        }
+        
+        .repo-grid::-webkit-scrollbar-track {
+            background: rgba(13, 17, 23, 0.5);
+            border-radius: 10px;
+        }
+        
+        .repo-grid::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+        
+        .repo-item {
+            background: rgba(13, 17, 23, 0.7);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .repo-item:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+        
+        .repo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .repo-name {
+            color: #58a6ff;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .repo-private {
+            background: var(--warning);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+        }
+        
+        .repo-desc {
+            color: #8b949e;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        
+        .repo-stats {
+            display: flex;
+            gap: 15px;
+            font-size: 0.8rem;
+            color: #6e7681;
+        }
+        
+        /* Console */
+        .console {
+            background: rgba(13, 17, 23, 0.9);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+        }
+        
+        /* Cipilot Assistant */
+        .cipilot-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            margin-top: 20px;
+        }
+        
+        .cipilot-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .cipilot-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 3px solid white;
+        }
+        
+        .ai-input {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .ai-input input {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 30px;
+            border-top: 1px solid var(--border);
+            color: #8b949e;
+            font-size: 0.9rem;
+        }
+        
+        /* Mobile Tabs */
+        .mobile-tabs {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+        }
+        
+        .tab-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #8b949e;
+            text-decoration: none;
+            padding: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-btn.active {
+            color: var(--primary);
+        }
+        
+        .tab-btn i {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+        
+        .tab-label {
+            font-size: 0.8rem;
+        }
+        
+        /* Responsive */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 500px;
+                margin: 0 auto;
+            }
+            
+            .profile-stats {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .contact-info {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        /* Animations */
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        .shake {
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Video Background -->
+    <video autoplay muted loop id="video-bg">
+        <source src="https://files.catbox.moe/rp8z6k.mp4" type="video/mp4">
+    </video>
+    <div class="overlay"></div>
+    
+    <!-- Container -->
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <img src="https://files.catbox.moe/s3puqc.jpg" alt="ManForceX">
+                <div>
+                    <h1>GitHub Mobile Manager</h1>
+                    <p>by ManForceX</p>
+                </div>
+            </div>
+            
+            <!-- Contact Info -->
+            <div class="contact-badge">
+                <h3><i class="fas fa-id-card"></i> Contact Developer</h3>
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <a href="tel:+601139173035">+60 11-3917 3035</a>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <a href="mailto:mannforcex@gmail.com">mannforcex@gmail.com</a>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fab fa-telegram"></i>
+                        <a href="https://t.me/ManForceX_Official" target="_blank">@ManForceX_Official</a>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fab fa-github"></i>
+                        <a href="https://github.com" target="_blank">GitHub Profile</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Navigation -->
+        <div class="main-nav">
+            <a href="#" class="nav-btn active" data-section="home">
+                <i class="fas fa-home"></i> Home
+            </a>
+            <a href="#" class="nav-btn" data-section="profile">
+                <i class="fas fa-user"></i> Profile
+            </a>
+            <a href="#" class="nav-btn" data-section="repos">
+                <i class="fas fa-code-branch"></i> Repos
+            </a>
+            <a href="#" class="nav-btn" data-section="tools">
+                <i class="fas fa-tools"></i> Tools
+            </a>
+            <a href="#" class="nav-btn" data-section="ai">
+                <i class="fas fa-robot"></i> Cipilot
+            </a>
+        </div>
+        
+        <!-- Home Section -->
+        <section id="home" class="content-section active">
+            <div class="card token-section">
+                <h2><i class="fas fa-key"></i> GitHub Token Setup</h2>
+                <div class="input-group">
+                    <label for="githubToken">Personal Access Token</label>
+                    <input type="password" id="githubToken" placeholder="Enter your GitHub token">
+                    <small style="color: #8b949e; display: block; margin-bottom: 15px;">
+                        Get token from: GitHub Settings → Developer settings → Tokens
+                    </small>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="saveTokenBtn">
+                        <i class="fas fa-save"></i> Save Token
+                    </button>
+                    <button class="btn btn-secondary" id="clearTokenBtn">
+                        <i class="fas fa-trash"></i> Clear
+                    </button>
+                </div>
+                <div id="tokenStatus" style="margin-top: 15px; padding: 10px; border-radius: 8px; display: none;"></div>
+            </div>
+            
+            <div class="card">
+                <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="quickProfile">
+                        <i class="fas fa-user-check"></i> Load Profile
+                    </button>
+                    <button class="btn btn-primary" id="quickRepos">
+                        <i class="fas fa-list"></i> Load Repos
+                    </button>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-primary" id="quickCreate">
+                        <i class="fas fa-plus-circle"></i> Create Repo
+                    </button>
+                    <button class="btn btn-secondary" id="quickBackup">
+                        <i class="fas fa-download"></i> Backup
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2><i class="fas fa-info-circle"></i> Features</h2>
+                <ul style="padding-left: 20px; color: #8b949e;">
+                    <li>Full GitHub repository management</li>
+                    <li>Token saved locally (one-time setup)</li>
+                    <li>Create, delete, transfer repos</li>
+                    <li>Profile viewer with stats</li>
+                    <li>Mobile-optimized interface</li>
+                    <li>Cipilot AI Assistant</li>
+                </ul>
+            </div>
+        </section>
+        
+        <!-- Profile Section -->
+        <section id="profile" class="content-section">
+            <div class="card profile-card">
+                <h2><i class="fas fa-user-circle"></i> GitHub Profile</h2>
+                <div id="profileContent">
+                    <div class="profile-placeholder">
+                        <i class="fas fa-user-circle" style="font-size: 4rem; color: #58a6ff; margin-bottom: 20px;"></i>
+                        <p style="color: #8b949e;">Load your profile to see information</p>
+                        <button class="btn btn-primary" id="loadProfileBtn">
+                            <i class="fas fa-sync"></i> Load Profile
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2><i class="fas fa-chart-bar"></i> Profile Statistics</h2>
+                <div id="profileStats"></div>
+            </div>
+        </section>
+        
+        <!-- Repos Section -->
+        <section id="repos" class="content-section">
+            <div class="card">
+                <h2><i class="fas fa-plus"></i> Create Repository</h2>
+                <div class="input-group">
+                    <input type="text" id="repoName" placeholder="Repository name">
+                    <input type="text" id="repoDesc" placeholder="Description (optional)">
+                    <select id="repoVisibility">
+                        <option value="public">Public</option>
+                        <option value="private">Private</option>
+                    </select>
+                    <button class="btn btn-primary" id="createRepoBtn">
+                        <i class="fas fa-plus"></i> Create Repository
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2><i class="fas fa-box"></i> Your Repositories</h2>
+                <div class="input-group">
+                    <input type="text" id="repoSearch" placeholder="Search repositories...">
+                </div>
+                <button class="btn btn-secondary" id="refreshReposBtn">
+                    <i class="fas fa-redo"></i> Refresh Repos
+                </button>
+                <div class="repo-grid" id="repoGrid">
+                    <!-- Repos will load here -->
+                </div>
+            </div>
+            
+            <div class="card" style="border-color: var(--danger);">
+                <h2 style="color: var(--danger);"><i class="fas fa-exclamation-triangle"></i> Danger Zone</h2>
+                <div class="input-group">
+                    <input type="text" id="deleteRepoInput" placeholder="username/repo-name">
+                    <button class="btn btn-danger" id="deleteRepoBtn">
+                        <i class="fas fa-trash"></i> Delete Repository
+                    </button>
+                </div>
+                <small style="color: var(--danger); display: block; margin-top: 10px;">
+                    <i class="fas fa-exclamation-circle"></i> This action cannot be undone!
+                </small>
+            </div>
+        </section>
+        
+        <!-- Tools Section -->
+        <section id="tools" class="content-section">
+            <div class="card">
+                <h2><i class="fas fa-download"></i> Backup Tools</h2>
+                <button class="btn btn-primary" id="backupAllBtn">
+                    <i class="fas fa-file-export"></i> Backup All Repos
+                </button>
+                <button class="btn btn-secondary" id="exportDataBtn">
+                    <i class="fas fa-database"></i> Export Data
+                </button>
+            </div>
+            
+            <div class="card">
+                <h2><i class="fas fa-code"></i> API Tools</h2>
+                <div class="input-group">
+                    <select id="apiEndpoint">
+                        <option value="/user">GET /user (Profile)</option>
+                        <option value="/user/repos">GET /user/repos</option>
+                        <option value="/user/starred">GET /user/starred</option>
+                        <option value="/gists">GET /gists</option>
+                    </select>
+                    <button class="btn btn-primary" id="runApiBtn">
+                        <i class="fas fa-play"></i> Run API Request
+                    </button>
+                </div>
+                <div class="console" id="apiConsole">
+                    <pre>// API responses will appear here</pre>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2><i class="fas fa-cog"></i> Settings</h2>
+                <button class="btn btn-secondary" id="clearAllBtn">
+                    <i class="fas fa-broom"></i> Clear All Data
+                </button>
+                <button class="btn btn-danger" id="revokeTokenBtn">
+                    <i class="fas fa-key"></i> Revoke GitHub Token
+                </button>
+            </div>
+        </section>
+        
+        <!-- Cipilot AI Section -->
+        <section id="ai" class="content-section">
+            <div class="card cipilot-card">
+                <div class="cipilot-header">
+                    <img src="https://files.catbox.moe/s3puqc.jpg" alt="Cipilot" class="cipilot-avatar">
+                    <div>
+                        <h2 style="color: white;">Cipilot AI Assistant</h2>
+                        <p style="color: rgba(255,255,255,0.8);">Hi! I'm your GitHub assistant</p>
+                    </div>
+                </div>
+                
+                <div class="ai-chat" id="aiChat" style="max-height: 300px; overflow-y: auto; margin-bottom: 15px;">
+                    <div class="ai-message" style="background: rgba(255,255,255,0.1); padding: 10px; border-radius: 10px; margin-bottom: 10px;">
+                        <strong>Cipilot:</strong> Hello! I can help you with GitHub queries, code questions, or repository management. How can I assist you today?
+                    </div>
+                </div>
+                
+                <div class="ai-input">
+                    <input type="text" id="aiQuery" placeholder="Ask me anything...">
+                    <button class="btn btn-primary" id="askAiBtn" style="width: auto; padding: 15px 20px;">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2><i class="fas fa-lightbulb"></i> AI Quick Commands</h2>
+                <div class="btn-group">
+                    <button class="btn btn-secondary ai-command" data-command="How to create a new repository?">
+                        <i class="fas fa-plus"></i> Create Repo
+                    </button>
+                    <button class="btn btn-secondary ai-command" data-command="Best practices for GitHub commits">
+                        <i class="fas fa-code-commit"></i> Commit Tips
+                    </button>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-secondary ai-command" data-command="How to resolve merge conflicts?">
+                        <i class="fas fa-code-merge"></i> Merge Help
+                    </button>
+                    <button class="btn btn-secondary ai-command" data-command="GitHub Actions tutorial">
+                        <i class="fas fa-play-circle"></i> Actions
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>GitHub Mobile Manager v3.0</p>
+            <p>Designed for ManForceX | Token stored locally</p>
+            <p style="margin-top: 10px; font-size: 0.8rem;">
+                <i class="fas fa-shield-alt"></i> Secure • <i class="fas fa-mobile-alt"></i> Mobile • <i class="fas fa-bolt"></i> Fast
+            </p>
+        </div>
+    </div>
+    
+    <!-- Mobile Bottom Tabs -->
+    <div class="mobile-tabs">
+        <a href="#" class="tab-btn active" data-section="home">
+            <i class="fas fa-home"></i>
+            <span class="tab-label">Home</span>
+        </a>
+        <a href="#" class="tab-btn" data-section="profile">
+            <i class="fas fa-user"></i>
+            <span class="tab-label">Profile</span>
+        </a>
+        <a href="#" class="tab-btn" data-section="repos">
+            <i class="fas fa-code-branch"></i>
+            <span class="tab-label">Repos</span>
+        </a>
+        <a href="#" class="tab-btn" data-section="tools">
+            <i class="fas fa-tools"></i>
+            <span class="tab-label">Tools</span>
+        </a>
+        <a href="#" class="tab-btn" data-section="ai">
+            <i class="fas fa-robot"></i>
+            <span class="tab-label">AI</span>
+        </a>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastify-js/1.12.0/toastify.min.js"></script>
+    <script>
+        // GitHub Mobile Manager
+        class GitHubMobileManager {
+            constructor() {
+                this.token = localStorage.getItem('manforcex_github_token') || '';
+                this.user = null;
+                this.repos = [];
+                this.aiHistory = [];
+                
+                this.init();
+            }
+            
+            init() {
+                this.bindEvents();
+                this.setupUI();
+                this.loadTokenStatus();
+                
+                // Auto-play video background
+                const video = document.getElementById('video-bg');
+                video.play().catch(e => console.log("Auto-play prevented:", e));
+            }
+            
+            bindEvents() {
+                // Navigation
+                document.querySelectorAll('.nav-btn, .tab-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const section = e.target.closest('a').dataset.section;
+                        this.showSection(section);
+                    });
+                });
+                
+                // Token Management
+                document.getElementById('saveTokenBtn').addEventListener('click', () => this.saveToken());
+                document.getElementById('clearTokenBtn').addEventListener('click', () => this.clearToken());
+                document.getElementById('revokeTokenBtn').addEventListener('click', () => this.revokeToken());
+                
+                // Quick Actions
+                document.getElementById('quickProfile').addEventListener('click', () => {
+                    this.showSection('profile');
+                    setTimeout(() => this.loadProfile(), 300);
+                });
+                
+                document.getElementById('quickRepos').addEventListener('click', () => {
+                    this.showSection('repos');
+                    setTimeout(() => this.loadRepositories(), 300);
+                });
+                
+                document.getElementById('quickCreate').addEventListener('click', () => {
+                    this.showSection('repos');
+                    document.getElementById('repoName').focus();
+                });
+                
+                document.getElementById('quickBackup').addEventListener('click', () => this.backupRepos());
+                
+                // Profile
+                document.getElementById('loadProfileBtn').addEventListener('click', () => this.loadProfile());
+                
+                // Repositories
+                document.getElementById('createRepoBtn').addEventListener('click', () => this.createRepository());
+                document.getElementById('refreshReposBtn').addEventListener('click', () => this.loadRepositories());
+                document.getElementById('deleteRepoBtn').addEventListener('click', () => this.deleteRepository());
+                document.getElementById('repoSearch').addEventListener('input', (e) => this.searchRepos(e.target.value));
+                
+                // Tools
+                document.getElementById('backupAllBtn').addEventListener('click', () => this.backupRepos());
+                document.getElementById('exportDataBtn').addEventListener('click', () => this.exportData());
+                document.getElementById('clearAllBtn').addEventListener('click', () => this.clearAllData());
+                document.getElementById('runApiBtn').addEventListener('click', () => this.runApiRequest());
+                
+                // Cipilot AI
+                document.getElementById('askAiBtn').addEventListener('click', () => this.askAI());
+                document.getElementById('aiQuery').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.askAI();
+                });
+                
+                document.querySelectorAll('.ai-command').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const command = e.target.closest('button').dataset.command;
+                        document.getElementById('aiQuery').value = command;
+                        this.askAI();
+                    });
+                });
+                
+                // Enter key for token
+                document.getElementById('githubToken').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.saveToken();
+                });
+            }
+            
+            setupUI() {
+                // Set current year in footer
+                document.querySelector('.footer p').innerHTML = 
+                    document.querySelector('.footer p').innerHTML.replace('v3.0', `v3.0 • ${new Date().getFullYear()}`);
+            }
+            
+            showSection(sectionId) {
+                // Hide all sections
+                document.querySelectorAll('.content-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                // Show selected section
+                document.getElementById(sectionId).classList.add('active');
+                
+                // Update active nav buttons
+                document.querySelectorAll('.nav-btn, .tab-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                
+                document.querySelectorAll(`[data-section="${sectionId}"]`).forEach(btn => {
+                    btn.classList.add('active');
+                });
+                
+                // Scroll to top
+                window.scrollTo(0, 0);
+                
+                // Special handling for AI section
+                if (sectionId === 'ai') {
+                    setTimeout(() => {
+                        document.getElementById('aiQuery').focus();
+                    }, 300);
+                }
+            }
+            
+            saveToken() {
+                const tokenInput = document.getElementById('githubToken');
+                const token = tokenInput.value.trim();
+                
+                if (!token) {
+                    this.showToast('Please enter a GitHub token', 'error');
+                    tokenInput.classList.add('shake');
+                    setTimeout(() => tokenInput.classList.remove('shake'), 500);
+                    return;
+                }
+                
+                // Validate token format (starts with ghp_ or gho_ or ghs_)
+                if (!token.startsWith('ghp_') && !token.startsWith('gho_') && !token.startsWith('ghs_')) {
+                    this.showToast('Invalid token format. Token should start with ghp_, gho_, or ghs_', 'error');
+                    tokenInput.classList.add('shake');
+                    setTimeout(() => tokenInput.classList.remove('shake'), 500);
+                    return;
+                }
+                
+                // Save token
+                this.token = token;
+                localStorage.setItem('manforcex_github_token', token);
+                
+                // Update UI
+                tokenInput.value = '••••••••••••••••••••••••••••••••';
+                tokenInput.disabled = true;
+                
+                // Show success
+                const statusDiv = document.getElementById('tokenStatus');
+                statusDiv.innerHTML = `
+                    <div style="color: #2ea043; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Token saved successfully! Validating...</span>
+                    </div>
+                `;
+                statusDiv.style.display = 'block';
+                statusDiv.style.background = 'rgba(35, 134, 54, 0.1)';
+                statusDiv.style.border = '1px solid rgba(35, 134, 54, 0.3)';
+                
+                // Test token
+                this.testToken();
+                
+                this.showToast('GitHub token saved securely!', 'success');
+            }
+            
+            async testToken() {
+                if (!this.token) return;
+                
+                try {
+                    const response = await fetch('https://api.github.com/user', {
+                        headers: {
+                            'Authorization': `token ${this.token}`,
+                            'Accept': 'application/vnd.github.v3+json'
+                        }
+                    });
+                    
+                    const statusDiv = document.getElementById('tokenStatus');
+                    
+                    if (response.ok) {
+                        const userData = await response.json();
+                        statusDiv.innerHTML = `
+                            <div style="color: #2ea043; display: flex; align-items: center; gap: 10px;">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Token validated! Welcome, ${userData.login}</span>
+                            </div>
+                        `;
+                        this.showToast(`Authenticated as ${userData.login}`, 'success');
+                    } else {
+                        statusDiv.innerHTML = `
+                            <div style="color: #da3633; display: flex; align-items: center; gap: 10px;">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <span>Invalid token. Please generate a new one.</span>
+                            </div>
+                        `;
+                        statusDiv.style.background = 'rgba(218, 54, 51, 0.1)';
+                        statusDiv.style.border = '1px solid rgba(218, 54, 51, 0.3)';
+                        this.showToast('Token validation failed', 'error');
+                    }
+                } catch (error) {
+                    console.error('Token test failed:', error);
+                    this.showToast('Network error testing token', 'error');
+                }
+            }
+            
+            clearToken() {
+                if (confirm('Clear saved token?')) {
+                    this.token = '';
+                    localStorage.removeItem('manforcex_github_token');
+                    document.getElementById('githubToken').value = '';
+                    document.getElementById('githubToken').disabled = false;
+                    document.getElementById('tokenStatus').style.display = 'none';
+                    this.showToast('Token cleared from device', 'warning');
+                }
+            }
+            
+            revokeToken() {
+                if (confirm('This will revoke your GitHub token on GitHub.com. Continue?')) {
+                    this.showToast('Visit GitHub.com → Settings → Tokens to revoke', 'info');
+                    window.open('https://github.com/settings/tokens', '_blank');
+                }
+            }
+            
+            loadTokenStatus() {
+                if (this.token) {
+                    document.getElementById('githubToken').value = '••••••••••••••••••••••••••••••••';
+                    document.getElementById('githubToken').disabled = true;
+                    
+                    const statusDiv = document.getElementById('tokenStatus');
+                    statusDiv.innerHTML = `
+                        <div style="color: #58a6ff; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-key"></i>
+                            <span>Token loaded from storage</span>
+                        </div>
+                    `;
+                    statusDiv.style.display = 'block';
+                    statusDiv.style.background = 'rgba(88, 166, 255, 0.1)';
+                    statusDiv.style.border = '1px solid rgba(88, 166, 255, 0.3)';
+                }
+            }
+            
+            async makeRequest(endpoint, method = 'GET', data = null) {
+                if (!this.token) {
+                    this.showToast('Please save your GitHub token first', 'error');
+                    this.showSection('home');
+                    return null;
+                }
+                
+                const headers = {
+                    'Authorization': `token ${this.token}`,
+                    'Accept': 'application/vnd.github.v3+json',
+                    'Content-Type': 'application/json'
+                };
+                
+                const options = {
+                    method,
+                    headers
+                };
+                
+                if (data) {
+                    options.body = JSON.stringify(data);
+                }
+                
+                try {
+                    const response = await fetch(`https://api.github.com${endpoint}`, options);
+                    const result = await response.json();
+                    
+                    this.displayApiResponse(result, endpoint, method);
+                    
+                    if (!response.ok) {
+                        throw new Error(result.message || `HTTP ${response.status}`);
+                    }
+                    
+                    return result;
+                } catch (error) {
+                    this.showToast(`API Error: ${error.message}`, 'error');
+                    console.error('Request failed:', error);
+                    return null;
+                }
+            }
+            
+            async loadProfile() {
+                const userData = await this.makeRequest('/user');
+                
+                if (userData) {
+                    this.user = userData;
+                    this.displayProfile(userData);
+                    this.showToast(`Loaded profile: ${userData.login}`, 'success');
+                }
+            }
+            
+            displayProfile(user) {
+                const profileContent = document.getElementById('profileContent');
+                const profileStats = document.getElementById('profileStats');
+                
+                // Main profile
+                profileContent.innerHTML = `
+                    <div style="text-align: center;">
+                        <img src="${user.avatar_url}" alt="${user.login}" 
+                             style="width: 100px; height: 100px; border-radius: 50%; border: 3px solid var(--primary); margin-bottom: 15px;">
+                        <h3 style="color: white; margin-bottom: 5px;">${user.name || user.login}</h3>
+                        <p style="color: #58a6ff; margin-bottom: 10px;">
+                            <i class="fab fa-github"></i> ${user.login}
+                        </p>
+                        ${user.bio ? `<p style="color: #8b949e; margin-bottom: 15px;">${user.bio}</p>` : ''}
+                        <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+                            ${user.location ? `<span style="background: rgba(88, 166, 255, 0.1); padding: 5px 10px; border-radius: 15px; font-size: 0.9rem;">
+                                <i class="fas fa-map-marker-alt"></i> ${user.location}
+                            </span>` : ''}
+                            ${user.company ? `<span style="background: rgba(35, 134, 54, 0.1); padding: 5px 10px; border-radius: 15px; font-size: 0.9rem;">
+                                <i class="fas fa-building"></i> ${user.company}
+                            </span>` : ''}
+                            ${user.blog ? `<span style="background: rgba(187, 128, 9, 0.1); padding: 5px 10px; border-radius: 15px; font-size: 0.9rem;">
+                                <i class="fas fa-link"></i> ${user.blog.length > 20 ? user.blog.substring(0, 20) + '...' : user.blog}
+                            </span>` : ''}
+                        </div>
+                    </div>
+                `;
+                
+                // Stats
+                profileStats.innerHTML = `
+                    <div class="profile-stats">
+                        <div class="stat">
+                            <i class="fas fa-box"></i>
+                            <span class="stat-value">${user.public_repos}</span>
+                            <small>Public Repos</small>
+                        </div>
+                        <div class="stat">
+                            <i class="fas fa-users"></i>
+                            <span class="stat-value">${user.followers}</span>
+                            <small>Followers</small>
+                        </div>
+                        <div class="stat">
+                            <i class="fas fa-user-plus"></i>
+                            <span class="stat-value">${user.following}</span>
+                            <small>Following</small>
+                        </div>
+                        <div class="stat">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span class="stat-value">${new Date(user.created_at).getFullYear()}</span>
+                            <small>Joined</small>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            async loadRepositories() {
+                this.showToast('Loading repositories...', 'info');
+                
+                const repos = await this.makeRequest('/user/repos?per_page=50&sort=updated');
+                
+                if (repos && Array.isArray(repos)) {
+                    this.repos = repos;
+                    this.displayRepositories(repos);
+                    this.showToast(`Loaded ${repos.length} repositories`, 'success');
+                }
+            }
+            
+            displayRepositories(repos) {
+                const repoGrid = document.getElementById('repoGrid');
+                
+                if (repos.length === 0) {
+                    repoGrid.innerHTML = `
+                        <div style="text-align: center; padding: 30px; color: #8b949e;">
+                            <i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: 15px;"></i>
+                            <p>No repositories found</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                repoGrid.innerHTML = repos.map(repo => `
+                    <div class="repo-item">
+                        <div class="repo-header">
+                            <div class="repo-name">
+                                <i class="fas fa-book"></i> ${repo.name}
+                            </div>
+                            ${repo.private ? '<span class="repo-private">Private</span>' : ''}
+                        </div>
+                        <div class="repo-desc">${repo.description || 'No description'}</div>
+                        <div class="repo-stats">
+                            <span><i class="fas fa-star"></i> ${repo.stargazers_count}</span>
+                            <span><i class="fas fa-code-branch"></i> ${repo.forks_count}</span>
+                            <span><i class="fas fa-circle" style="color: ${repo.language ? '#58a6ff' : '#6e7681'}"></i> ${repo.language || 'N/A'}</span>
+                        </div>
+                        <div style="margin-top: 10px; display: flex; gap: 10px;">
+                            <button onclick="window.open('${repo.html_url}', '_blank')" 
+                                    style="flex: 1; background: rgba(88, 166, 255, 0.1); border: 1px solid rgba(88, 166, 255, 0.3); color: #58a6ff; padding: 8px; border-radius: 6px; font-size: 0.9rem;">
+                                <i class="fas fa-external-link-alt"></i> View
+                            </button>
+                            <button onclick="navigator.clipboard.writeText('git clone ${repo.clone_url}')" 
+                                    style="flex: 1; background: rgba(35, 134, 54, 0.1); border: 1px solid rgba(35, 134, 54, 0.3); color: var(--primary); padding: 8px; border-radius: 6px; font-size: 0.9rem;">
+                                <i class="fas fa-clone"></i> Clone
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            searchRepos(query) {
+                if (!query || !this.repos.length) return;
+                
+                const filtered = this.repos.filter(repo => 
+                    repo.name.toLowerCase().includes(query.toLowerCase()) ||
+                    (repo.description && repo.description.toLowerCase().includes(query.toLowerCase()))
+                );
+                
+                this.displayRepositories(filtered);
+            }
+            
+            async createRepository() {
+                const name = document.getElementById('repoName').value.trim();
+                const description = document.getElementById('repoDesc').value.trim();
+                const isPrivate = document.getElementById('repoVisibility').value === 'private';
+                
+                if (!name) {
+                    this.showToast('Repository name is required', 'error');
+                    document.getElementById('repoName').classList.add('shake');
+                    setTimeout(() => document.getElementById('repoName').classList.remove('shake'), 500);
+                    return;
+                }
+                
+                const data = {
+                    name,
+                    description: description || undefined,
+                    private: isPrivate,
+                    auto_init: true
+                };
+                
+                const result = await this.makeRequest('/user/repos', 'POST', data);
+                
+                if (result) {
+                    // Clear form
+                    document.getElementById('repoName').value = '';
+                    document.getElementById('repoDesc').value = '';
+                    
+                    this.showToast(`Repository "${name}" created successfully!`, 'success');
+                    
+                    // Refresh repo list
+                    setTimeout(() => this.loadRepositories(), 1000);
+                }
+            }
+            
+            async deleteRepository() {
+                const repoPath = document.getElementById('deleteRepoInput').value.trim();
+                
+                if (!repoPath) {
+                    this.showToast('Enter repository path (username/repo-name)', 'error');
+                    return;
+                }
+                
+                if (!confirm(`PERMANENTLY delete "${repoPath}"?`)) {
+                    return;
+                }
+                
+                const confirmation = prompt('Type "DELETE" to confirm:');
+                if (confirmation !== 'DELETE') {
+                    this.showToast('Deletion cancelled', 'warning');
+                    return;
+                }
+                
+                const result = await this.makeRequest(`/repos/${repoPath}`, 'DELETE');
+                
+                if (result !== null) {
+                    document.getElementById('deleteRepoInput').value = '';
+                    this.showToast(`Repository "${repoPath}" deleted`, 'success');
+                    
+                    setTimeout(() => this.loadRepositories(), 1000);
+                }
+            }
+            
+            async backupRepos() {
+                if (!this.repos.length) {
+                    await this.loadRepositories();
+                }
+                
+                const backupData = {
+                    timestamp: new Date().toISOString(),
+                    user: this.user?.login || 'unknown',
+                    repositories: this.repos.map(repo => ({
+                        name: repo.name,
+                        url: repo.html_url,
+                        description: repo.description,
+                        private: repo.private,
+                        stars: repo.stargazers_count,
+                        forks: repo.forks_count,
+                        language: repo.language,
+                        updated: repo.updated_at
+                    }))
+                };
+                
+                // Create download
+                const dataStr = JSON.stringify(backupData, null, 2);
+                const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                const url = URL.createObjectURL(dataBlob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `github-backup-${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                this.showToast(`Backup saved with ${this.repos.length} repos`, 'success');
+            }
+            
+            exportData() {
+                const exportData = {
+                    token: this.token ? '••••••••••••••••••••' : '',
+                    user: this.user,
+                    reposCount: this.repos.length,
+                    exportDate: new Date().toISOString(),
+                    aiHistory: this.aiHistory
+                };
+                
+                const dataStr = JSON.stringify(exportData, null, 2);
+                const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                const url = URL.createObjectURL(dataBlob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `github-manager-export-${new Date().getTime()}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                this.showToast('Data exported successfully', 'success');
+            }
+            
+            clearAllData() {
+                if (confirm('Clear ALL saved data including token?')) {
+                    localStorage.clear();
+                    this.token = '';
+                    this.user = null;
+                    this.repos = [];
+                    this.aiHistory = [];
+                    
+                    // Reset UI
+                    document.getElementById('githubToken').value = '';
+                    document.getElementById('githubToken').disabled = false;
+                    document.getElementById('tokenStatus').style.display = 'none';
+                    document.getElementById('profileContent').innerHTML = `
+                        <div class="profile-placeholder">
+                            <i class="fas fa-user-circle" style="font-size: 4rem; color: #58a6ff; margin-bottom: 20px;"></i>
+                            <p style="color: #8b949e;">Load your profile to see information</p>
+                            <button class="btn btn-primary" id="loadProfileBtn">
+                                <i class="fas fa-sync"></i> Load Profile
+                            </button>
+                        </div>
+                    `;
+                    document.getElementById('repoGrid').innerHTML = '';
+                    
+                    this.showToast('All data cleared', 'warning');
+                }
+            }
+            
+            async runApiRequest() {
+                const endpoint = document.getElementById('apiEndpoint').value;
+                await this.makeRequest(endpoint);
+            }
+            
+            displayApiResponse(data, endpoint, method) {
+                const consoleDiv = document.getElementById('apiConsole');
+                const timestamp = new Date().toLocaleTimeString();
+                
+                consoleDiv.innerHTML = `
+                    <div style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid var(--border);">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 0.9rem;">
+                            <span style="background: ${method === 'GET' ? '#238636' : method === 'POST' ? '#bb8009' : '#da3633'}; color: white; padding: 2px 8px; border-radius: 4px;">
+                                ${method}
+                            </span>
+                            <span style="color: #58a6ff;">${endpoint}</span>
+                            <span style="margin-left: auto; color: #6e7681;">${timestamp}</span>
+                        </div>
+                        <pre style="background: rgba(13, 17, 23, 0.5); padding: 10px; border-radius: 6px; overflow-x: auto; font-size: 0.8rem;">
+${JSON.stringify(data, null, 2)}
+                        </pre>
+                    </div>
+                    ${consoleDiv.innerHTML}
+                `;
+            }
+            
+            async askAI() {
+                const queryInput = document.getElementById('aiQuery');
+                const query = queryInput.value.trim();
+                
+                if (!query) {
+                    this.showToast('Please enter a question', 'error');
+                    return;
+                }
+                
+                // Add user message
+                this.addAiMessage(query, 'user');
+                queryInput.value = '';
+                
+                // Show typing indicator
+                const typingId = this.showTypingIndicator();
+                
+                // Simulate AI response (in real app, connect to actual AI API)
+                setTimeout(() => {
+                    this.removeTypingIndicator(typingId);
+                    const response = this.generateAIResponse(query);
+                    this.addAiMessage(response, 'ai');
+                    this.aiHistory.push({ query, response, timestamp: new Date().toISOString() });
+                }, 1000);
+            }
+            
+            addAiMessage(text, sender) {
+                const chatDiv = document.getElementById('aiChat');
+                const messageDiv = document.createElement('div');
+                
+                messageDiv.className = 'ai-message';
+                messageDiv.style.background = sender === 'user' ? 'rgba(88, 166, 255, 0.1)' : 'rgba(255, 255, 255, 0.1)';
+                messageDiv.style.padding = '10px';
+                messageDiv.style.borderRadius = '10px';
+                messageDiv.style.marginBottom = '10px';
+                messageDiv.style.borderLeft = sender === 'user' ? '3px solid #58a6ff' : '3px solid #764ba2';
+                
+                messageDiv.innerHTML = `
+                    <strong>${sender === 'user' ? 'You' : 'Cipilot'}:</strong> ${text}
+                `;
+                
+                chatDiv.appendChild(messageDiv);
+                chatDiv.scrollTop = chatDiv.scrollHeight;
+            }
+            
+            showTypingIndicator() {
+                const chatDiv = document.getElementById('aiChat');
+                const typingDiv = document.createElement('div');
+                typingDiv.id = 'typing-indicator';
+                typingDiv.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 10px; color: #8b949e;">
+                        <strong>Cipilot:</strong>
+                        <div class="typing-dots">
+                            <span></span><span></span><span></span>
+                        </div>
+                    </div>
+                `;
+                chatDiv.appendChild(typingDiv);
+                chatDiv.scrollTop = chatDiv.scrollHeight;
+                
+                // Add dot animation style
+                const style = document.createElement('style');
+                style.textContent = `
+                    .typing-dots {
+                        display: flex;
+                        gap: 3px;
+                    }
+                    .typing-dots span {
+                        width: 6px;
+                        height: 6px;
+                        background: #58a6ff;
+                        border-radius: 50%;
+                        animation: typing 1.4s infinite;
+                    }
+                    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+                    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+                    @keyframes typing {
+                        0%, 60%, 100% { transform: translateY(0); }
+                        30% { transform: translateY(-5px); }
+                    }
+                `;
+                document.head.appendChild(style);
+                
+                return 'typing-indicator';
+            }
+            
+            removeTypingIndicator(id) {
+                const typingDiv = document.getElementById(id);
+                if (typingDiv) typingDiv.remove();
+            }
+            
+            generateAIResponse(query) {
+                const responses = {
+                    'how to create': 'To create a new repository:\n1. Click "Create Repository"\n2. Enter repository name\n3. Add description (optional)\n4. Choose public/private\n5. Click create!\n\nOr use: `git init`, `git add .`, `git commit -m "Initial commit"`, `git remote add origin <url>`, `git push -u origin main`',
+                    'commit': 'Best commit practices:\n• Use present tense ("Add feature" not "Added feature")\n• Keep commits small and focused\n• Start with verb: "Fix bug", "Update docs", "Add test"\n• Reference issues: "Fix #123"\n• Example: "Add user authentication middleware"',
+                    'merge': 'To resolve merge conflicts:\n1. `git status` to see conflicts\n2. Open conflicted files, look for `<<<<<<<`, `=======`, `>>>>>>>`\n3. Edit to keep correct changes\n4. Remove conflict markers\n5. `git add <file>` for each resolved file\n6. `git commit` to finish merge',
+                    'actions': 'GitHub Actions basics:\n1. Create `.github/workflows/` directory\n2. Create YAML file (e.g., `ci.yml`)\n3. Define triggers (push, PR)\n4. Define jobs and steps\n5. Use pre-made actions from Marketplace\n6. Set up environment variables\n7. Test with push to repo',
+                    'default': `I can help with GitHub-related questions! Here are some things I can assist with:\n• Creating and managing repositories\n• Git commands and workflows\n• GitHub Actions automation\n• Resolving merge conflicts\n• Best practices for commits\n• Repository settings and permissions\n\nAsk me anything specific!`
+                };
+                
+                query = query.toLowerCase();
+                
+                if (query.includes('create') || query.includes('new repo')) return responses['how to create'];
+                if (query.includes('commit')) return responses['commit'];
+                if (query.includes('merge') || query.includes('conflict')) return responses['merge'];
+                if (query.includes('action') || query.includes('workflow')) return responses['actions'];
+                
+                return responses['default'];
+            }
+            
+            showToast(message, type = 'info') {
+                Toastify({
+                    text: message,
+                    duration: 3000,
+                    gravity: "top",
+                    position: "center",
+                    backgroundColor: type === 'success' ? "#238636" : 
+                                   type === 'error' ? "#da3633" : 
+                                   type === 'warning' ? "#bb8009" : "#58a6ff",
+                    stopOnFocus: true,
+                    className: "toast-mobile"
+                }).showToast();
+            }
+        }
+        
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', () => {
+            window.githubApp = new GitHubMobileManager();
+            
+            // Add welcome message
+            setTimeout(() => {
+                if (!localStorage.getItem('manforcex_github_token')) {
+                    githubApp.showToast('Welcome! Enter your GitHub token to begin', 'info');
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+  </html>
